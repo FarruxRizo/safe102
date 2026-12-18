@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Safe 102 — Raqamli tezkor yordam</title>
+<meta name="description" content="Safe 102 — 102 xizmati uchun raqamli tezkor yordam: onlayn murojaat, SOS, dispetcher paneli va huquqiy AI." />
+<meta name="theme-color" content="#0f2747" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Safe 102" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- DRAWER BACKDROP -->
+<div class="drawer-backdrop" id="backdrop" onclick="closeDrawers()"></div>
+
+<!-- =========================================================
+     CHAP BURCHAK: PROFIL → IDENTIFIKATSIYA → SOZLAMALAR → DASTUR HAQIDA
+     ========================================================= -->
+<aside class="drawer drawer-left glass" id="profileDrawer" aria-label="Profil">
+  <div class="drawer-hdr">
+    <div>
+      <div style="font-size:17px;font-weight:800;">Profil &amp; Identifikatsiya</div>
+      <div style="font-size:12px;color:var(--text-muted);">OneID / MyID &amp; O‘RQ-445 Maxfiylik</div>
+    </div>
+    <button class="close-btn" onclick="closeDrawers()" aria-label="Yopish">✕</button>
+  </div>
+
+  <div style="overflow-y:auto;flex:1;padding-right:4px;">
+    <!-- 1. Identifikatsiya -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+      <div id="profileAvatar" style="width:52px;height:52px;border-radius:16px;background:var(--navy);color:#f8f6ee;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;">👤</div>
+      <div>
+        <div style="font-size:16px;font-weight:800;" id="profileName">Fuqaro</div>
+        <div style="font-size:12.5px;color:var(--text-muted);" id="profilePhone">Telefon kiritilmagan</div>
+        <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="tag tag-green" id="idStatusTag">✓ Qurilma tokeni</span>
+          <span class="tag tag-blue notranslate" id="profileIdTag"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-form">
+      <div class="field-label"><span>Ism va telefon (murojaatlarda dispetcherga ko‘rinadi)</span></div>
+      <input type="text" id="profileNameInput" maxlength="80" placeholder="Ism Familiya" autocomplete="name" />
+      <input type="text" id="profilePhoneInput" maxlength="20" placeholder="+998 __ ___ __ __" autocomplete="tel" inputmode="tel" />
+      <button class="mini-btn" style="margin-bottom:12px;" onclick="saveProfile()">💾 Saqlash</button>
+    </div>
+
+    <div class="faceid-box">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;" id="faceStatus">MyID Biometrik (FaceID) tekshiruv tayyor</div>
+      <button class="mini-btn" onclick="runFaceIdScan()">🔍 FaceID Skanerlash</button>
+    </div>
+
+    <!-- 2. Sozlamalar -->
+    <div class="switch-row">
+      <div>
+        <div style="font-size:13.5px;font-weight:700;">Maxfiy signal (O‘RQ-445)</div>
+        <div style="font-size:11.5px;color:var(--text-muted);">Ism va telefon dispetcherga ko‘rsatilmaydi</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="profileConfidential" onchange="syncConfidential(this.checked)" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="switch-row">
+      <div>
+        <div style="font-size:13.5px;font-weight:700;">Tungi rejim (Dark Mode)</div>
+        <div style="font-size:11.5px;color:var(--text-muted);">Kunduzgi: Och haki + To‘q ko‘k</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="drawerThemeToggle" onchange="setTheme(this.checked ? 'dark' : 'light')" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="switch-row">
+      <div>
+        <div style="font-size:13.5px;font-weight:700;">Offline SMS Fallback</div>
+        <div style="font-size:11.5px;color:var(--text-muted);">Internet uzilganda SOS uchun SMS paketini ko‘rsatish</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="smsFallbackToggle" checked onchange="setSmsFallback(this.checked)" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div style="padding:12px;border-radius:14px;background:var(--glass-subtle);border:1px solid var(--glass-border);font-size:12px;color:var(--text-sec);line-height:1.5;margin-bottom:12px;">
+      <b>Ma’lumotlar lokalizatsiyasi (O‘RQ-547, 2026-yil mart tahriri):</b> biometrik, genetik ma’lumotlar va telekom abonent ma’lumotlari majburiy ravishda faqat O‘zbekiston hududida saqlanadi (MyID biometrikasi — faqat O‘zbekistonda). Boshqa shaxsiy ma’lumotlar qonunda belgilangan shartlarda chet elda ham saqlanishi mumkin.
+    </div>
+
+    <!-- 3. Dastur haqida -->
+    <button class="pill-btn primary" style="width:100%;justify-content:center;" onclick="openAbout()">ℹ️ Dastur haqida (taqdimot)</button>
+  </div>
+</aside>
+
+<!-- =========================================================
+     O'NG BURCHAK: HUQUQIY AI (KALIT SO'ZLAR + PII MASKING)
+     ========================================================= -->
+<aside class="drawer drawer-right glass" id="aiDrawer" aria-label="Huquqiy AI">
+  <div class="drawer-hdr">
+    <div>
+      <div style="font-size:17px;font-weight:800;">Huquqiy AI Maslahatchi</div>
+      <div style="font-size:12px;color:var(--text-muted);">lex.uz moddalari • PII Masking • AI-to-102</div>
+    </div>
+    <button class="close-btn" onclick="closeDrawers()" aria-label="Yopish">✕</button>
+  </div>
+
+  <div class="ai-chip-row">
+    <button class="ai-chip" onclick="askAiPreset('Qo‘shnim soat 01:30 da baland musiqa qo‘yib tinchlikni buzyapti')">🔊 Tungi shovqin</button>
+    <button class="ai-chip" onclick="askAiPreset('Firibgarlar 8600 1234 5678 9012 kartamdan pul yechib oldi, tel +998 90 123 45 67')">💳 Kiberfiribgarlik (PII)</button>
+    <button class="ai-chip" onclick="askAiPreset('Oilaviy zo‘ravonlik holati bo‘lyapti, nima qilish kerak?')">🛡 Oilaviy zo‘ravonlik</button>
+    <button class="ai-chip" onclick="askAiPreset('YTH sodir bo‘ldi, ikkinchi haydovchi qochib ketdi')">🚗 YTH javobgarligi</button>
+  </div>
+
+  <div class="chat-feed" id="aiChatFeed" aria-live="polite">
+    <div class="msg msg-ai">
+      Assalomu alaykum! Men <b>Safe 102 Huquqiy AI</b> yordamchisiman. Vaziyatni yozing (o‘zbek lotin/kirill yoki rus tilida) — men tegishli moddani sodda tushuntiraman va <b>1 bosishda 102 murojaatini</b> to‘ldirib beraman.
+      <div style="margin-top:6px;font-size:11px;color:var(--text-muted);">🔒 Shaxsiy raqamlar (tel, karta, JSHSHIR, pasport) tahlildan oldin avtomatik niqoblanadi.</div>
+    </div>
+  </div>
+
+  <div class="chat-input-row">
+    <input type="text" id="aiInput" maxlength="600" placeholder="Savolingizni yozing (masalan: shovqin, o‘g‘irlik)..." onkeydown="if(event.key==='Enter') sendAiQuery()" />
+    <button class="pill-btn primary" onclick="sendAiQuery()">Yuborish</button>
+  </div>
+</aside>
+
+<!-- =========================================================
+     ASOSIY KONTEYNER
+     ========================================================= -->
+<div class="app-shell">
+  <!-- TOPBAR -->
+  <header class="topbar glass">
+    <div class="top-left">
+      <button class="pill-btn" onclick="openProfile()" title="Profil va Identifikatsiya">
+        <span class="avatar-dot" id="topAvatar">👤</span>
+        <span class="verified-dot"></span>
+        <span class="hide-sm">Profil</span>
+      </button>
+      <div class="brand-wrap">
+        <div class="brand-icon notranslate">102</div>
+        <div>
+          <div class="brand-title notranslate">Safe 102</div>
+          <div class="brand-sub">Raqamli tezkor yordam</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="segmented" aria-label="Asosiy bo‘limlar">
+      <button class="seg-btn active" id="tab-home" onclick="switchView('home')">Bosh sahifa</button>
+      <button class="seg-btn" id="tab-sos" onclick="switchView('sos')">🚨 SOS</button>
+      <button class="seg-btn" id="tab-dispatcher" onclick="switchView('dispatcher')">
+        Dispetcher <span class="disp-count notranslate" id="dispBadge">0</span>
+      </button>
+    </nav>
+
+    <div class="top-right">
+      <span class="tag tag-amber mode-badge" id="modeBadge" title="Ishlash rejimi">Demo rejim</span>
+      <div class="lang-switch" role="group" aria-label="Til">
+        <button class="lang-btn notranslate active" data-lang="uz" onclick="setLanguage('uz')">O‘zb</button>
+        <button class="lang-btn notranslate" data-lang="cyr" onclick="setLanguage('cyr')">Ўзб</button>
+        <button class="lang-btn notranslate" data-lang="ru" onclick="setLanguage('ru')">Рус</button>
+      </div>
+      <button class="pill-btn theme-btn" id="themeBtn" onclick="toggleTheme()" title="Tungi / Kunduzgi rejim" aria-label="Tungi / Kunduzgi rejim">🌙</button>
+      <button class="pill-btn primary" onclick="openAi()">✨ <span class="hide-sm">Huquqiy AI</span></button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       BOSH SAHIFA: ONLAYN 102 MUROJAAT + TREKER
+       ========================================================= -->
+  <main id="view-home" class="view active">
+    <div class="citizen-grid">
+      <section class="glass panel">
+        <div class="sos-strip">
+          <div>
+            <h3>🚨 SOS — Favqulodda ovozsiz signal</h3>
+            <p>Gapira olmaydigan xavfli vaziyatda: 1 bosish, GPS, login talab qilinmaydi</p>
+          </div>
+          <button class="sos-trigger-btn" onclick="switchView('sos')">SOS ekraniga o‘tish</button>
+        </div>
+
+        <div class="panel-hdr">
+          <div class="panel-title">Onlayn 102 Murojaat Yuborish</div>
+          <span class="tag tag-blue" id="aiPrefillBadge" style="display:none;">✨ AI-to-102 to‘ldirdi</span>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>1. Hodisa turini tanlang (3 soniya qoidasi)</span>
+            <span id="selectedPriorityTag" class="tag tag-amber">O‘RTA USTUVORLIK</span>
+          </div>
+          <div class="cat-grid" id="catGrid"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>2. Qisqacha tavsif (yoki ovozli kiritish)</span>
+            <button type="button" class="mini-btn" id="voiceBtn" onclick="startVoiceInput()">🎙 Ovozli yozish</button>
+          </div>
+          <textarea id="reportDesc" rows="3" maxlength="1000" placeholder="Nima sodir bo‘ldi? Tafsilotlarni kiriting yoki Huquqiy AI dan avto-to‘ldiring..."></textarea>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>3. Hodisa joyi (GPS / Manzil)</span>
+            <button type="button" class="mini-btn" onclick="detectLocation()">📍 GPS aniqlash</button>
+          </div>
+          <input type="text" id="reportAddress" maxlength="200" value="Toshkent sh., Mirzo Ulug‘bek tumani" />
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">Koordinata: <span class="notranslate mono" id="reportCoords">41.311081, 69.240562</span></div>
+        </div>
+
+        <div class="evidence-box">
+          <div class="field-label" style="margin-bottom:8px;">
+            <span>4. Raqamli Dalil Muhrlash (SHA-256 Chain of Custody)</span>
+            <span class="tag tag-green">JPK Maqbulligi</span>
+          </div>
+          <div class="inline-row">
+            <input type="file" id="evidenceFile" accept="image/*,video/*,audio/*" onchange="hashUploadedFile(this)" style="max-width:240px;font-size:12px;padding:6px;" />
+            <button type="button" class="mini-btn" onclick="hashDemoPhoto()">📸 Demo dalil suratini muhrlash</button>
+          </div>
+          <div class="hash-result" id="hashOutput"></div>
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <div style="font-size:13px;font-weight:700;">Maxfiy signal (Shaxsni sir saqlash — O‘RQ-445)</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">Ism va telefoningiz dispetcherga ko‘rsatilmaydi</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="formConfidential" onchange="syncConfidential(this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <label class="legal-box">
+          <input type="checkbox" id="legalConsent" onchange="updateSubmitState()" />
+          <span>
+            <b>Majburiy huquqiy ogohlantirish:</b> Ichki ishlar organlarini qasddan aldab chaqirish (<b>MJtK 199-modda</b>) va yolg‘on xabar berish (<b>JK 237-modda</b>) qonun bilan javobgarlikka sabab bo‘lishini tasdiqlayman.
+          </span>
+        </label>
+
+        <button class="submit-btn" id="submitReportBtn" disabled onclick="submitReport()">
+          102 Dispetcherga Yuborish
+        </button>
+      </section>
+
+      <div style="display:flex;flex-direction:column;gap:18px;">
+        <section class="glass panel">
+          <div class="panel-hdr">
+            <div class="panel-title">Jonli Murojaat Trekeri</div>
+            <span class="tag tag-green" id="trackerStatusTag">Faol kuzatuv</span>
+          </div>
+          <div class="mine-list" id="mineList"></div>
+          <div id="trackerEmpty" style="font-size:13.5px;color:var(--text-sec);line-height:1.5;">
+            Hozircha murojaat yo‘q. Murojaat yuboring — dispetcher holatni o‘zgartirishi bilan bu yerda jonli yangilanadi.
+          </div>
+          <div id="trackerBody" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
+              <b id="trTicketCode" class="notranslate" style="font-size:15px;"></b>
+              <span class="tag tag-blue" id="trCategory"></span>
+            </div>
+            <div style="font-size:12.5px;color:var(--text-sec);margin-bottom:10px;" id="trMeta"></div>
+            <div class="tracker-steps" id="trackerSteps"></div>
+            <div style="padding:11px 13px;border-radius:13px;background:var(--glass-subtle);border:1px solid var(--glass-border);font-size:12.5px;">
+              <b>Biriktirilgan xodim:</b> <span id="trInspector">—</span><br/>
+              <b>Taxminiy yetib kelish:</b> <span id="trEta">—</span>
+            </div>
+            <button class="mini-btn" id="trCancelBtn" style="margin-top:10px;" onclick="cancelActiveTicket()">✕ Murojaatni bekor qilish</button>
+          </div>
+        </section>
+
+        <section class="glass panel">
+          <div class="panel-hdr" style="margin-bottom:10px;">
+            <div class="panel-title">Huquqiy AI Tezkor Yordam</div>
+            <span class="tag tag-blue">lex.uz</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-sec);line-height:1.5;margin-bottom:12px;">
+            Murojaat yuborishdan oldin javobgarlik moddasini bilmoqchimisiz? AI savolingizni tahlil qilib, 102 kartochkasini tayyorlab beradi.
+          </p>
+          <button class="pill-btn primary" style="width:100%;justify-content:center;" onclick="openAi()">✨ Huquqiy AI ni Ochish</button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       SOS EKRANI
+       ========================================================= -->
+  <main id="view-sos" class="view">
+    <section class="glass panel sos-screen">
+      <div id="sosIdle">
+        <div class="sos-title">Yordam uchun</div>
+        <p class="sos-hint">Tugmani bosing — joylashuvingiz bilan favqulodda signal 102 dispetcheriga darhol yuboriladi. Login talab qilinmaydi.</p>
+        <button class="sos-big-btn notranslate" id="sosBigBtn" onclick="triggerSos()" aria-label="SOS — yordam chaqirish">SOS</button>
+      </div>
+      <div id="sosActive" class="sos-sending hidden" role="alert">
+        <div class="sos-pulse" aria-hidden="true"><span></span><span></span><span></span><b></b></div>
+        <div class="sos-sending-text">Sizga yordam yuborilmoqda</div>
+        <div class="sos-sub" id="sosStatusLine">Signal yuborilmoqda...</div>
+        <div class="sos-sms hidden" id="sosSmsBox">
+          <b>Internet yo‘q — signal qurilmada saqlandi va avtomatik qayta yuboriladi.</b>
+          Zaxira sifatida quyidagi paketni 102 ga SMS qilib yuboring:
+          <code class="notranslate" id="sosSmsPacket"></code>
+          <a class="mini-btn" id="sosSmsLink" href="#">✉️ SMS yuborish</a>
+        </div>
+        <button class="sos-cancel-btn" onclick="cancelSos()">Bekor qilish</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       DISPETCHER PANELI
+       ========================================================= -->
+  <main id="view-dispatcher" class="view">
+    <section class="glass panel login-card hidden" id="dispLogin">
+      <div class="panel-title" style="margin-bottom:6px;">Dispetcher kirishi</div>
+      <p style="font-size:12.5px;color:var(--text-sec);margin-bottom:14px;">Navbat va xarita faqat vakolatli xodimlar uchun.</p>
+      <form onsubmit="event.preventDefault(); dispatcherLogin();">
+        <div class="field">
+          <div class="field-label"><span>Foydalanuvchi</span></div>
+          <input type="text" id="dispUser" autocomplete="username" maxlength="64" />
+        </div>
+        <div class="field">
+          <div class="field-label"><span>Parol</span></div>
+          <input type="password" id="dispPass" autocomplete="current-password" maxlength="128" />
+        </div>
+        <div class="form-error" id="dispLoginError"></div>
+        <button class="submit-btn" type="submit" id="dispLoginBtn">Kirish</button>
+      </form>
+    </section>
+
+    <div class="disp-grid" id="dispPanel">
+      <section class="glass panel">
+        <div class="panel-hdr">
+          <div class="panel-title">102 Dispetcher Navbati (Jonli)</div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="tag tag-green" id="syncTag">● Sinxronlangan</span>
+            <button class="mini-btn hidden" id="dispLogoutBtn" onclick="dispatcherLogout()">⎋ Chiqish</button>
+          </div>
+        </div>
+        <div class="filter-row" id="priorityFilter"></div>
+        <div class="queue-scroll" id="dispatcherQueue"></div>
+      </section>
+
+      <section class="glass panel">
+        <div class="panel-hdr">
+          <div class="panel-title">Toshkent xaritasi &amp; Kartochka</div>
+          <span class="tag tag-blue notranslate" id="dispSelectedCode">—</span>
+        </div>
+
+        <div class="map-box" id="mapBox">
+          <div class="map-canvas" id="mapCanvas"></div>
+          <div class="map-tools">
+            <button class="mini-btn" id="mapFullBtn" onclick="toggleMapFullscreen()" title="To‘liq ekran">⛶ To‘liq ekran</button>
+          </div>
+          <span class="tag tag-blue map-engine" id="mapEngineTag">Xarita yuklanmoqda…</span>
+        </div>
+
+        <div id="dispDetailBox" style="font-size:13.5px;line-height:1.55;"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       DASTUR HAQIDA: 7 SLAYDLI TAQDIMOT (Profil orqali ochiladi)
+       ========================================================= -->
+  <main id="view-about" class="view">
+    <section class="deck-shell glass">
+      <div id="slideContainer"></div>
+      <div class="deck-footer">
+        <div style="display:flex;gap:8px;">
+          <button class="pill-btn" onclick="prevSlide()">← Oldingi</button>
+          <button class="pill-btn primary" onclick="nextSlide()">Keyingi →</button>
+        </div>
+        <div class="dots" id="slideDots"></div>
+        <button class="pill-btn" onclick="switchView('home')">⚡ Ilovaga qaytish</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- FLOATING BOTTOM DOCK (THUMB-ZONE UX) -->
+<nav class="bottom-dock glass" aria-label="Tezkor boshqaruv">
+  <button class="dock-btn" onclick="openProfile()">👤 Profil</button>
+  <button class="dock-btn active-dock" id="dock-home" onclick="switchView('home')">📱 102</button>
+  <button class="dock-btn sos-dock" id="dock-sos" onclick="switchView('sos')">🚨 SOS</button>
+  <button class="dock-btn" id="dock-dispatcher" onclick="switchView('dispatcher')">🛡 Inspektor</button>
+  <button class="dock-btn" onclick="openAi()">✨ AI</button>
+</nav>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/slides.js"></script>
+<script src="js/crypto.js"></script>
+<script src="js/legal-ai.js"></script>
+<script src="js/api.js"></script>
+<script src="js/tickets.js"></script>
+<script src="js/map.js"></script>
+<script src="js/citizen.js"></script>
+<script src="js/sos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
